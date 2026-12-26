@@ -73,3 +73,17 @@ def test_api_requires_query():
     assert "designer brand" in r.get_json()["error"]
     assert c.post("/api/search/photo").status_code == 400
     assert len(c.get("/api/sources").get_json()) == 8
+
+
+def test_agent_cues_dropped():
+    assert sources.looks_counterfeit("Margiela GAT yupoo", "Maison Margiela")
+
+
+def test_collapse_seller_duplicates():
+    import app
+    items = [{"id": str(i), "platform": "Poshmark", "seller": "a", "title": "Margiela GAT Low Paint Splatter",
+              "price": p} for i, p in enumerate([850, 650, 800])]
+    items.append({"id": "x", "platform": "Poshmark", "seller": "b", "title": "Margiela GAT Low Paint Splatter",
+                  "price": 500})
+    out = app._collapse_seller_duplicates(items)
+    assert [(i["id"], i["price"], i["duplicates"]) for i in out] == [("1", 650, 3), ("x", 500, 1)]

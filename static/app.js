@@ -110,7 +110,7 @@
       <div class="meta">
         <span class="plat">${esc(r.platform)}</span>
         <span class="title">${esc(r.title)}</span>
-        <div class="row"><span class="price">${money(r.price)}${r.price_native ? `<small>${esc(r.price_native)}</small>` : ""}</span><span class="cond">${esc([r.size ? "Size " + r.size : "", r.condition || ""].filter(Boolean).join(" · "))}</span></div>
+        <div class="row"><span class="price">${money(r.price)}${r.price_native ? `<small>${esc(r.price_native)}</small>` : ""}${r.duplicates > 1 ? `<small>×${r.duplicates} listings</small>` : ""}</span><span class="cond">${esc([r.size ? "Size " + r.size : "", r.condition || ""].filter(Boolean).join(" · "))}</span></div>
         <div class="scores"><span>Match ${Math.round((r.match || 0) * 100)}%</span><span>Confidence ${Math.round((r.confidence || 0) * 100)}%</span></div>
         <div class="bar"><i style="width:${Math.round((r.confidence || 0) * 100)}%"></i></div>
         ${r.auth_label ? `<span class="badge${strong ? " strong" : ""}" title="${esc(r.auth_why || "")}">${esc(r.auth_label)}</span>` : ""}

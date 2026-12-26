@@ -115,6 +115,25 @@ def sources_is_designer(it):
     return b in known or any(b in k or k in b for k in known if len(k) > 3) or b.replace(" ", "-") in brands._GRAILED
 
 
+def _collapse_seller_duplicates(items):
+    """One seller posting the same title many times (often different sizes) shows once, at its lowest price."""
+    best, order = {}, []
+    for it in items:
+        seller = (it.get("seller") or "").lower()
+        key = (it["platform"], seller, brands.norm(it["title"])) if seller else (it["id"],)
+        if key not in best:
+            best[key] = dict(it, duplicates=1)
+            order.append(key)
+        else:
+            b = best[key]
+            n = b["duplicates"] + 1
+            if it["price"] < b["price"]:
+                best[key] = dict(it, duplicates=n)
+            else:
+                b["duplicates"] = n
+    return [best[k] for k in order]
+
+
 def _dedupe_filter(items, brand):
     out, seen = [], set()
     bname = brand["name"] if brand else ""
@@ -169,11 +188,12 @@ def do_search(query, photo_bytes=None, hint=""):
     if rest and photo_emb is None:
         # Keyword searches: drop listings that match none of the words (other pieces by the brand).
         items = [it for it in items if ranking.text_relevance(rest, it) > 0]
+    items = _collapse_seller_duplicates(items)
     ptype = photo_info["type"][0][0] if photo_info and photo_info["type"][0][1] >= 0.4 else None
     items, mode = ranking.score(items, rest, photo_emb=photo_emb, photo_type=ptype)
     keep = ("id", "platform", "title", "price", "price_native", "shipping", "size", "condition", "image", "thumb",
             "url", "match", "visual_score", "text_score", "confidence", "auth_label", "auth_why", "auth_score",
-            "seller")
+            "seller", "duplicates")
     res = [{k: it.get(k) for k in keep if it.get(k) is not None} for it in items]
     res.sort(key=lambda r: -r["confidence"])
     trim()

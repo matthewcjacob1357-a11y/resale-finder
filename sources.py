@@ -91,7 +91,10 @@ def fetch(url, headers=None, data=None, check_robots=True, ttl=TTL, timeout=25):
 
 # ---------- counterfeit guard ----------
 _REP_WORDS = re.compile(r"(\brep\b|\breps\b|1:1|\bua\b|unauthori[sz]ed|\bdupe\b|\binspired\b|\bmirror\b|"
-                        r"not authentic|\bfake\b|\bbootleg\b|\blookalike\b|\bcopy\b|\bbatch\b)", re.I)
+                        r"not authentic|\bfake\b|\bbootleg\b|\blookalike\b|\bcopy\b|\bbatch\b|"
+                        # replica-agent / marketplace cues (list adapted from Deal Sniper's Authenticity Engine)
+                        r"yupoo|weidian|taobao|\b1688\b|pandabuy|cssbuy|kakobuy|superbuy|sugargoo|cnfans|"
+                        r"\bqc\b|qc pics|\bw2c\b|factory direct|wholesale|dropship)", re.I)
 
 
 def looks_counterfeit(text, brand_name=""):
