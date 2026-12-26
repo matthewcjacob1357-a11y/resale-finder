@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: resale-finder
+    runtime: python
+    plan: free
+    buildCommand: ./build.sh
+    # 512 MB free instance: one worker, two threads; only CLIP's vision encoder is loaded (~90 MB).
+    startCommand: gunicorn app:app --workers 1 --threads 3 --timeout 120
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: EBAY_CLIENT_ID
+        sync: false
+      - key: EBAY_CLIENT_SECRET
+        sync: false
