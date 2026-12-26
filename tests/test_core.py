@@ -87,3 +87,10 @@ def test_collapse_seller_duplicates():
                   "price": 500})
     out = app._collapse_seller_duplicates(items)
     assert [(i["id"], i["price"], i["duplicates"]) for i in out] == [("1", 650, 3), ("x", 500, 1)]
+
+
+def test_other_kind_filter():
+    import app
+    assert app._other_kind({"title": "Men T-shirt Size S MM6"}, "footwear")
+    assert not app._other_kind({"title": "Maison Margiela Replica GAT"}, "footwear")
+    assert not app._other_kind({"title": "Maison Margiela something"}, "footwear")

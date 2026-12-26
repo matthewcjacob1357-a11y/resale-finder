@@ -134,6 +134,25 @@ def _collapse_seller_duplicates(items):
     return [best[k] for k in order]
 
 
+KIND_WORDS = {
+    "footwear": ["sneaker", "trainer", "gat", "boot", "loafer", "shoe", "sandal", "slide", "mule", "derby", "heel",
+                 "pump", "tabi", "runner"],
+    "outerwear": ["coat", "jacket", "parka", "bomber", "blazer", "puffer", "trench", "overcoat", "vest"],
+    "tops": ["shirt", "tee", "t-shirt", "sweater", "knit", "hoodie", "cardigan", "sweatshirt", "polo", "top",
+             "blouse", "turtleneck"],
+    "bottoms": ["pant", "trouser", "jean", "denim", "short", "cargo", "skirt"],
+    "accessories": ["bag", "wallet", "belt", "scarf", "hat", "cap", "ring", "necklace", "sunglasses", "tote",
+                    "backpack", "bracelet", "card holder", "cardholder", "pouch", "keychain"],
+}
+
+
+def _other_kind(it, want):
+    t = " " + brands.norm(it["title"]) + " "
+    if any(w in t for w in KIND_WORDS.get(want, [])):
+        return False
+    return any(w in t for k, ws in KIND_WORDS.items() if k != want for w in ws)
+
+
 def _dedupe_filter(items, brand):
     out, seen = [], set()
     bname = brand["name"] if brand else ""
@@ -185,6 +204,10 @@ def do_search(query, photo_bytes=None, hint=""):
         cat = TYPE_CAT.get(photo_info["type"][0][0], cat)
     items, status = _run_sources(brand, rest, query, cat)
     items = _dedupe_filter(items, brand)
+    want = brands.category(rest) if rest else None
+    if want:
+        # Drop pieces of a clearly different kind (a t-shirt in a sneaker search).
+        items = [it for it in items if not _other_kind(it, want)]
     if rest and photo_emb is None:
         # Keyword searches: drop listings that match none of the words (other pieces by the brand).
         items = [it for it in items if ranking.text_relevance(rest, it) > 0]
